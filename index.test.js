@@ -787,6 +787,21 @@ test('copies rule for declarations after nested rule inside at-rule', () => {
   )
 })
 
+test('moves comment with declaration after nested rule', () => {
+  run(
+    'a { a: 1; &b { b: 2 } /* autoprefixer: ignore next */ c: 1 }',
+    'a { a: 1; } ab { b: 2 } a { /* autoprefixer: ignore next */ c: 1; }'
+  )
+  run(
+    'a { @media { b: 2 } /*A*/ c: 1; /*B*/ d: 1 }',
+    '@media { a { b: 2 } } a { /*A*/ c: 1; /*B*/ d: 1 }'
+  )
+})
+
+test('keeps comment without declaration after nested rule in parent', () => {
+  run('a { &b { b: 2 } /*A*/ }', 'a { /*A*/ } ab { b: 2 }')
+})
+
 test('does not replace ampersand inside string', () => {
   run(
     'div { &[data-category="sound & vision"] {} }',

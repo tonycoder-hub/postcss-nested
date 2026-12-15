@@ -432,8 +432,15 @@ let nested = (opts = {}) => {
       let after = rule
       let copyDeclarations = false
       let declarations = []
+      let comments = []
 
       rule.each(child => {
+        if (child.type === 'comment') {
+          if (copyDeclarations) comments.push(child)
+          return
+        }
+        let pending = comments
+        comments = []
         if (child.type === 'atrule') {
           ;[after, declarations] = pickAndClearDeclarations(
             rule.selector,
@@ -457,11 +464,11 @@ let nested = (opts = {}) => {
             atruleChilds(rule, child, false)
             after = breakOut(child, after)
           } else if (copyDeclarations) {
-            declarations.push(child)
+            declarations.push(...pending, child)
           }
         } else if (child.type === 'decl') {
           if (copyDeclarations) {
-            declarations.push(child)
+            declarations.push(...pending, child)
           }
         } else if (child.type === 'rule') {
           ;[after, declarations] = pickAndClearDeclarations(
